@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Fuel Slip | InventoryPRO</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap">
+    
+    <style>
+        :root { --primary: #4f46e5; --background: #f9fafb; --text-main: #1f2937; --sidebar-bg: #ffffff; }
+        .dark { --primary: #818cf8; --background: #111827; --text-main: #ffffff; --sidebar-bg: #1f2937; }
+
+        body { background-color: var(--background); color: var(--text-main); font-family: 'Inter', sans-serif; overflow: hidden; }
+        
+        /* Sidebar stays fixed on the left */
+        .sidebar { width: 5rem; transition: width 0.3s ease; overflow-x: hidden; z-index: 50; }
+        .sidebar:hover { width: 16rem; }
+        .sidebar-text, .logo-text { opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+        .sidebar:hover .sidebar-text, .sidebar:hover .logo-text { opacity: 1; }
+
+        /* Form Grid Layout */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr); /* 12-column grid for precise control */
+            gap: 12px;
+        }
+
+        /* Responsive Field Sizing */
+        .col-span-4 { grid-column: span 4; } /* Slip #, Plate, Price */
+        .col-span-8 { grid-column: span 8; } /* Date, Article */
+        .col-span-12 { grid-column: span 12; } /* Driver Name */
+        .col-span-3 { grid-column: span 3; } /* Qty */
+        .col-span-2 { grid-column: span 2; } /* Unit */
+        .col-span-7 { grid-column: span 7; } /* Balance space for Unit row */
+
+        form label { 
+            display: block; font-weight: 700; font-size: 0.65rem; 
+            text-transform: uppercase; margin-bottom: 3px; color: #6b7280; 
+        }
+
+        form input, form select { 
+            width: 100%; padding: 0.5rem; border-radius: 0.5rem; 
+            border: 1px solid #d1d5db; font-size: 0.85rem; height: 38px;
+        }
+        
+        .dark input, .dark select { background: #374151; border-color: #4b5563; color: white; }
+    </style>
+</head>
+
+<body class="min-h-screen flex">
+    <aside class="sidebar bg-sidebar h-screen sticky top-0 shadow-lg border-r border-gray-200 dark:border-gray-700 p-4 flex flex-col justify-between">
+        <div>
+            <div class="py-4 px-2 mb-8 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" viewBox="0 0 24 24" fill="currentColor"><path d="M7 3a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2H7z"/></svg>
+                <span class="logo-text text-xl font-extrabold ml-3">Inventory<span class="text-indigo-600">PRO</span></span>
+            </div>
+            <nav class="space-y-2">
+                <a href="{% url 'dashboard' %}" class="flex items-center px-4 py-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span class="sidebar-text text-sm font-medium">Dashboard</span>
+                </a>
+                <a href="{% url 'fuel_slip_list' %}" class="flex items-center px-4 py-3 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/></svg>
+                    <span class="sidebar-text text-sm font-bold">Fuel Slips</span>
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-2xl bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700">
+            
+            <div class="mb-6 flex justify-between items-center border-b pb-4 dark:border-gray-700">
+                <div>
+                    <h2 class="text-xl font-black text-gray-900 dark:text-white">New Fuel Slip</h2>
+                    <p class="text-gray-500 text-xs">SODATRADE CORPORATION - ILIGAN CITY</p>
+                </div>
+                <div class="text-right">
+                    <span class="text-[10px] font-bold text-gray-400 uppercase">Estimated Total</span>
+                    <p id="live-total" class="text-xl font-black text-indigo-600">₱0.00</p>
+                </div>
+            </div>
+
+            <form method="post" class="form-grid">
+                {% csrf_token %}
+                
+                <div class="col-span-4">
+                    <label>Slip #</label>
+                    {{ form.slip_number }}
+                </div>
+                <div class="col-span-8">
+                    <label>Date</label>
+                    {{ form.date }}
+                </div>
+
+                <div class="col-span-12">
+                    <label>Driver Name</label>
+                    {{ form.driver }}
+                </div>
+
+                <div class="col-span-5">
+                    <label>Plate Number</label>
+                    {{ form.plate_number }}
+                </div>
+                <div class="col-span-7">
+                    <label>Article</label>
+                    {{ form.article }}
+                </div>
+
+                <div class="col-span-3">
+                    <label>Qty</label>
+                    {{ form.quantity }}
+                </div>
+                <div class="col-span-2">
+                    <label>Unit</label>
+                    {{ form.unit }}
+                </div>
+                <div class="col-span-7">
+                    <label>Unit Price (Default: 65)</label>
+                    {{ form.unit_price }}
+                </div>
+
+                <div class="col-span-12 flex items-center justify-end space-x-4 mt-6 pt-4 border-t border-gray-100 dark:border-gray-700">
+                    <a href="{% url 'fuel_slip_list' %}" class="text-xs font-bold text-gray-400 hover:text-gray-600 uppercase">Cancel</a>
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-2.5 rounded-xl font-bold text-sm shadow-md transition-all">
+                        Save Slip
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+
+        const driverPlates = {
+            {% for driver in form.fields.driver.queryset %} "{{ driver.id }}": "{{ driver.plate_number }}", {% endfor %}
+        };
+
+        const driverSelect = document.getElementById('id_driver');
+        const plateInput = document.getElementById('id_plate_number');
+        const qtyInput = document.getElementById('id_quantity');
+        const priceInput = document.getElementById('id_unit_price');
+        const totalDisplay = document.getElementById('live-total');
+
+        driverSelect.addEventListener('change', function() {
+            if (driverPlates[this.value]) plateInput.value = driverPlates[this.value];
+        });
+
+        function calculateTotal() {
+            const qty = parseFloat(qtyInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const total = qty * price;
+            totalDisplay.innerText = "₱" + total.toLocaleString(undefined, {minimumFractionDigits: 2});
+        }
+
+        qtyInput.addEventListener('input', calculateTotal);
+        priceInput.addEventListener('input', calculateTotal);
+    </script>
+</body>
+</html>

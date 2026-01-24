@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Access | InventoryPRO</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 1. Global Setup and Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;600;800&display=swap');
+        
+        :root {
+            --primary-color: #4f46e5; /* Indigo */
+            --secondary-color: #e5e7eb; /* Light Gray */
+            --accent-color: #22c55e; /* Green for success/focus */
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden; 
+            height: 100vh;
+            color: var(--secondary-color);
+        }
+
+        /* 2. Intense Animated Gradient Background */
+        .animated-gradient {
+            background: linear-gradient(-45deg, #1e3a8a, #f19e02, #0f172a, #3730a3);
+            background-size: 400% 400%;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -2; 
+            animation: gradientShift 10s ease infinite;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; } /* Transition back to start */
+        }
+
+        /* 3. Cyber Grid Overlay */
+        .grid-overlay {
+            background-image: linear-gradient(0deg, transparent 95%, rgba(79, 70, 229, 0.9) 100%), linear-gradient(90deg, transparent 95%, rgba(79, 70, 229, 0.3) 100%);
+            background-size: 50px 50px; /* Size of the grid cells */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* 4. The Dark Frosted Glass Login Card */
+        .login-card {
+            background-color: rgba(17, 24, 39, 0.6); /* Darker, more secure background */
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInSlide 1.2s forwards cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        /* 5. Entrance Animation */
+        @keyframes fadeInSlide {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 6. Form Field Styling and Focus Effect */
+        .form-fields > p {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .form-fields input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background-color: rgba(255, 255, 255, 0.05); 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--secondary-color);
+            border-radius: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        .form-fields input:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+        .form-fields label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        /* 7. Input Glitch Hover Effect */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(-3px, -3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(3px, -3px); }
+            100% { transform: translate(0); }
+        }
+        .form-fields input:hover {
+            animation: glitch 0.3s steps(5) infinite alternate;
+        }
+        
+        /* 8. Intense Button Hover Effect (Plasma Charge) */
+        .submit-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            box-shadow: 0 4px 25px rgba(79, 70, 229, 0.6); 
+        }
+        .submit-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 40px rgba(79, 70, 229, 0.9);
+        }
+        .submit-btn::after {
+            content: '>> ACCESS GRANTED <<';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--accent-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .submit-btn:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <!-- Animated Gradient Background Layer -->
+    <div class="animated-gradient"></div>
+    
+    <!-- Cyber Grid Overlay -->
+    <div class="grid-overlay"></div>
+
+    <!-- Login Card Container -->
+    <div class="login-card p-8 sm:p-12 w-11/12 max-w-md rounded-2xl">
+        <h2 class="text-4xl font-extrabold mb-4 text-center tracking-wider">
+            SYSTEM <span class="text-primary">ACCESS</span>
+        </h2>
+        <p class="text-center mb-8 text-gray-400 text-sm">
+            Please authenticate to continue to the Inventory Console.
+        </p>
+        
+        <!-- Login Form -->
+        <form method="post" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="form-fields">
+                <!-- Django will render form fields wrapped in <p> tags here -->
+                {{ form.as_p }}
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="submit-btn w-full py-4 rounded-xl font-bold text-lg bg-primary hover:bg-indigo-700 transition duration-300">
+                Authenticate
+            </button>
+        </form>
+        
+        <!-- Footer Links -->
+        <div class="mt-8 text-center text-sm space-y-3 border-t border-gray-700 pt-4">
+            <p>Need an account? 
+                <a href="{% url 'register' %}" class="text-primary hover:text-white hover:underline font-semibold transition duration-300">
+                    Register New User
+                </a>
+            </p>
+            <p>
+                <a href="{% url 'auth:password_reset' %}" class="text-gray-400 hover:text-primary hover:underline transition duration-300">
+                    Recover Password
+                </a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

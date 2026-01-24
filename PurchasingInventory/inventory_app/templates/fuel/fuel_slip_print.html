@@ -1,0 +1,236 @@
+{% load static %}
+{% load humanize %}
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+/* Control container for the screen only */
+.no-print {
+    padding: 20px;
+    text-align: center;
+    background-color: white;
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 20px;
+}
+
+.print-btn {
+    padding: 12px 30px;
+    background-color: #00AEEF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 16px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: background 0.3s;
+}
+
+.print-btn:hover {
+    background-color: #008eb3;
+}
+
+.slip-container {
+    width: 8.5in;
+    margin: auto;
+    background-color: white;
+}
+
+.slip {
+    border: 2px solid black;
+    margin-bottom: 18px;
+    position: relative;
+    padding: 0;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+
+/* Blue label */
+.blue-box {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #00AEEF !important;
+    padding: 6px 18px;
+    font-weight: bold;
+    border-left: 2px solid black;
+    border-bottom: 2px solid black;
+    text-transform: uppercase;
+}
+
+/* Header */
+.header {
+    text-align: center;
+    font-weight: bold;
+    padding: 6px 0;
+    border-bottom: 1px solid black;
+}
+
+.header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.header div {
+    font-size: 14px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+td {
+    border: 1px solid black;
+    padding: 4px;
+}
+
+/* Yellow header row */
+.yellow-bg td {
+    background: yellow !important;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Slip number */
+.slip-num {
+    color: red !important;
+    font-weight: bold;
+    text-align: right;
+}
+
+/* Signature section */
+.signature {
+    height: 55px;
+    vertical-align: top;
+}
+
+.receiver-cell {
+    text-align: center;
+}
+
+.center-text {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.receiver-text {
+    color: red !important;
+    font-weight: bold;
+    font-size: 15px;
+    text-transform: uppercase;
+}
+
+/* Print fix: Hide UI elements and set paper margins */
+@media print {
+    body { 
+        margin: 0; 
+        background-color: white;
+    }
+    .no-print { 
+        display: none; 
+    }
+    .slip-container {
+        width: 100%;
+        margin: 0;
+    }
+    .slip {
+        page-break-inside: avoid;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="no-print">
+    <button class="print-btn" onclick="window.print()">
+        Print Fuel Slips (3 Copies)
+    </button>
+</div>
+
+<div class="slip-container">
+
+{% for copy in copies %}
+<div class="slip">
+
+    <div class="blue-box">{{ copy }}</div>
+
+    <div class="header">
+        <h2>SODATRADE CORPORATION</h2>
+        <div>STA. FELOMINA, ILIGAN CITY</div>
+    </div>
+
+    <table>
+        <tr>
+            <td colspan="4"><strong>REQUISITION & ISSUE SLIP</strong></td>
+            <td class="slip-num">{{ slip.slip_number }}</td>
+        </tr>
+
+        <tr>
+            <td colspan="5"><strong>{{ slip.date|date:"m/d/Y" }}</strong></td>
+        </tr>
+
+        <tr class="yellow-bg">
+            <td style="width:40%">ARTICLES</td>
+            <td style="width:10%">QTY.</td>
+            <td style="width:10%">UNIT</td>
+            <td style="width:20%">UNIT PRICE</td>
+            <td style="width:20%">REMARKS</td>
+        </tr>
+
+        <tr>
+            <td><strong>{{ slip.article }}</strong></td>
+            <td style="text-align:center"><strong>{{ slip.quantity }}</strong></td>
+            <td style="text-align:center"><strong>{{ slip.unit }}</strong></td>
+            <td style="text-align:right"><strong>{{ slip.unit_price }}</strong></td>
+            <td style="text-align:right"><strong>{{ slip.total_remarks|floatformat:2|intcomma }}</strong></td>
+        </tr>
+
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+
+        <tr>
+            <td colspan="2" class="signature">
+                <strong>AUTHORIZED SIGNATURE:<br><br></strong>
+                ____________________<br>
+                <strong>APPROVED BY:</strong>
+            </td>
+
+            <td colspan="2" class="signature receiver-cell">
+                <strong>RECEIVER'S SIGNATURE:<br><br></strong>
+                <div class="receiver-text center-text">
+                    {{ slip.driver.name }}
+                </div>
+            </td>
+
+            <td class="signature receiver-cell">
+                <br><br>
+                <div class="receiver-text center-text">
+                    {% if slip.plate_number %}
+                        {{ slip.plate_number }}
+                    {% else %}
+                        {{ slip.driver.plate_number }}
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    </table>
+
+</div>
+{% endfor %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,76 @@
+{% load static %}
+{% block content %}
+
+{% include "fuel/delete_modal.html" %}
+
+<div class="p-4">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Fuel Requisition Slips</h1>
+        <a href="{% url 'fuel_slip_create' %}" class="bg-primary text-white px-4 py-2 rounded-lg">
+        + New Fuel Slip
+        </a>
+    </div>
+
+    <div class="overflow-x-auto bg-white dark:bg-gray-800 shadow-md rounded-xl">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                    <th class="px-6 py-3">Slip #</th>
+                    <th class="px-6 py-3">Date</th>
+                    <th class="px-6 py-3">Driver</th>
+                    <th class="px-6 py-3">Plate #</th>
+                    <th class="px-6 py-3">Amount</th>
+                    <th class="px-6 py-3">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for slip in slips %}
+                <tr class="border-bottom dark:border-gray-700">
+                    <td class="px-6 py-4 font-bold text-red-600">{{ slip.slip_number }}</td>
+                    <td class="px-6 py-4">{{ slip.date }}</td>
+                    <td class="px-6 py-4">{{ slip.driver.name }}</td>
+                    <td class="px-6 py-4">{% if slip.plate_number %}
+                                {{ slip.plate_number }}
+                            {% else %}
+                                {{ slip.driver.plate_number }}
+                            {% endif %}</td>
+                    <td class="px-6 py-4">₱{{ slip.total_remarks|floatformat:2 }}</td>
+                    <td class="px-6 py-4">
+                        <a href="{% url 'fuel_slip_print' slip.pk %}" target="_blank" class="text-blue-600 hover:underline">
+                            Print Slip
+                        </a>
+                    </td>
+                    <td class="px-6 py-4">
+                        <button
+                            onclick="openDeleteModal('{% url 'fuel_slip_delete' slip.pk %}', '{{ slip.slip_number }}')"
+                            class="text-red-600 hover:underline">
+                            Delete
+                        </button>
+                        <script>
+                    function openDeleteModal(deleteUrl, slipNumber) {
+                        document.getElementById('deleteModal').classList.remove('hidden');
+                        document.getElementById('deleteForm').action = deleteUrl;
+                        document.getElementById('slipNumber').innerText = slipNumber;
+                    }
+
+                    function closeDeleteModal() {
+                        document.getElementById('deleteModal').classList.add('hidden');
+                    }
+                    </script>
+                    </td>
+                    
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-4 text-center">No fuel slips found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+
+

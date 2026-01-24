@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | InventoryPRO</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Link to the separated custom CSS file -->
+    <link rel="stylesheet" href="css/home.css" type="text/css">
+    
+    <!-- Configure Tailwind for custom theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#4f46e5', // Indigo-600
+                        'secondary': '#22c55e', // Green-500
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white shadow-lg sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <!-- Icon: Box/Inventory -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M7 3a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2H7zM5 5a1 1 0 011-1h12a1 1 0 011 1v14a1 1 0 01-1 1H6a1 1 0 01-1-1V5z"/>
+                    <path fill-rule="evenodd" d="M12 9a1 1 0 00-1 1v4a1 1 0 102 0v-4a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                </svg>
+                <span class="text-2xl font-extrabold text-gray-900 tracking-tight">Inventory<span class="text-primary">PRO</span></span>
+            </div>
+            
+            <nav class="space-x-4 flex items-center">
+                <a href="#features" class="text-gray-600 hover:text-primary font-medium transition duration-150 hidden md:inline">Features</a>
+                <a href="#analytics" class="text-gray-600 hover:text-primary font-medium transition duration-150 hidden md:inline">Analytics</a>
+                
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'admin:index' %}" class="px-5 py-2 text-sm font-semibold text-white bg-secondary rounded-xl shadow-md hover:bg-green-600 transition duration-150 transform hover:scale-105">
+                        Dashboard
+                    </a>
+                {% else %}
+                    <a href="{% url 'auth:login' %}" class="px-5 py-2 text-sm font-semibold text-white bg-primary rounded-xl shadow-md hover:bg-indigo-700 transition duration-150 transform hover:scale-105">
+                        Log In
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- 1. Hero Section with Intense Parallax Effect -->
+    <main>
+        <div class="hero-bg flex items-center justify-center text-center relative">
+            <!-- Overlay to improve text readability -->
+            <div class="absolute inset-0 bg-gray-900 bg-opacity-75"></div>
+            
+            <div id="hero-content" class="hero-content max-w-5xl mx-auto px-6 py-32 relative z-[1] text-white">
+                <h1 class="text-5xl sm:text-7xl font-extrabold tracking-tight mb-6 slide-up">
+                    Master Your <span class="text-secondary">Purchasing</span> and Inventory
+                </h1>
+                <p class="text-xl sm:text-2xl font-light mb-10 opacity-90 slide-up" style="transition-delay: 0.1s;">
+                    Eliminate stockouts, automate POs, and gain 100% visibility over your entire supply chain lifecycle.
+                </p>
+
+                <div class="cta-group flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6 slide-up" style="transition-delay: 0.2s;">
+                    {% if request.user.is_authenticated %}
+                        <a href="{% url 'admin:index' %}" class="w-full sm:w-auto px-10 py-4 text-lg font-bold text-gray-900 bg-white rounded-2xl shadow-xl hover:bg-gray-100 transition duration-300 transform hover:scale-105">
+                            Go to Admin Dashboard
+                        </a>
+                        <!-- Logout form styled as a button -->
+                        <form method="post" action="{% url 'auth:logout' %}" class="w-full sm:w-auto">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full px-10 py-4 text-lg font-medium text-white border-2 border-transparent hover:border-primary rounded-2xl transition duration-300 hover:bg-primary hover:bg-opacity-10">
+                                Log Out Securely
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'auth:login' %}" class="w-full sm:w-auto px-10 py-4 text-xl font-bold text-white bg-primary rounded-2xl shadow-xl hover:bg-indigo-700 transition duration-300 transform hover:scale-105 animate-pulse-cta">
+                            Start Free Trial
+                        </a>
+                        <a href="{% url 'register' %}" class="w-full sm:w-auto px-10 py-4 text-lg font-medium text-white border-2 border-white rounded-2xl hover:bg-white hover:text-primary transition duration-300 transform hover:scale-105">
+                            Request a Demo
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Feature Grid Section -->
+        <section id="features" class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 slide-up">
+                    <h2 class="text-lg text-primary font-semibold tracking-wide uppercase">THE INVENTORYPRO DIFFERENCE</h2>
+                    <p class="mt-2 text-4xl sm:text-5xl font-extrabold text-gray-900">
+                        Powerful Tools, Simple Interface
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <!-- Feature 1: Real-time Stock -->
+                    <div class="card-hover p-8 bg-gray-50 rounded-3xl shadow-2xl border-t-4 border-primary slide-up" data-delay="0.1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-primary mb-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Live Stock Synchronization</h3>
+                        <p class="text-gray-600">Know exactly what you have, where it is, and when it moves. Our system updates inventory levels instantly across all locations.</p>
+                    </div>
+                    
+                    <!-- Feature 2: Automated Procurement -->
+                    <div class="card-hover p-8 bg-gray-50 rounded-3xl shadow-2xl border-t-4 border-secondary slide-up" data-delay="0.2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-secondary mb-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c1.657 0 3 .895 3 2s-1.343 2-3 2v5a1 1 0 102 0v-5c0-1.657-1.343-3-3-3s-3 1.343-3 3v5a1 1 0 102 0v-5c0-1.105.895-2 2-2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6m0-4h10v2a2 2 0 01-2 2H9a2 2 0 01-2-2v-2z" />
+                        </svg>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Automated Procurement</h3>
+                        <p class="text-gray-600">Set dynamic reorder points and let InventoryPRO automatically generate purchase orders, eliminating manual error and delays.</p>
+                    </div>
+
+                    <!-- Feature 3: Supplier Vetting -->
+                    <div class="card-hover p-8 bg-gray-50 rounded-3xl shadow-2xl border-t-4 border-yellow-500 slide-up" data-delay="0.3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-yellow-500 mb-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-3h-5v3z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 00-4 0v1h8v-1a5 5 0 00-4 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-3">Advanced Supplier Management</h3>
+                        <p class="text-gray-600">Track vendor performance, pricing history, and lead times instantly to ensure you always get the best value and quality.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 3. Dynamic Analytics Section (Intense Parallax Effect on Text) -->
+        <section id="analytics" class="py-24 text-white relative overflow-hidden">
+            <!-- Background Layer 1: Dark Blue for Context -->
+            <div class="absolute inset-0 bg-gray-900 transform scale-150"></div>
+            
+            <!-- Foreground Content -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <h2 class="text-lg text-secondary font-semibold tracking-wide uppercase slide-up">DATA-DRIVEN DECISIONS</h2>
+                
+                <!-- This element will have the foreground parallax effect via JS -->
+                <div id="parallax-text" class="parallax-text">
+                    <p class="mt-4 text-5xl sm:text-7xl font-extrabold mb-10 text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary leading-tight">
+                        <span class="block">See Tomorrow's Needs,</span>
+                        <span class="block">Today's Profit.</span>
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+                    <div class="slide-up" data-delay="0.4">
+                        <p class="text-5xl font-extrabold text-primary">99%</p>
+                        <p class="text-lg mt-2 text-gray-300">Inventory Accuracy</p>
+                    </div>
+                    <div class="slide-up" data-delay="0.5">
+                        <p class="text-5xl font-extrabold text-primary">20%</p>
+                        <p class="text-lg mt-2 text-gray-300">Reduction in Waste</p>
+                    </div>
+                    <div class="slide-up" data-delay="0.6">
+                        <p class="text-5xl font-extrabold text-primary">3X</p>
+                        <p class="text-lg mt-2 text-gray-300">Faster Reordering</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Final Call to Action -->
+        <section class="py-20 bg-primary text-white">
+            <div class="max-w-4xl mx-auto text-center px-4 slide-up" data-delay="0.7">
+                <h2 class="text-4xl sm:text-5xl font-extrabold mb-6">Stop Managing, Start Mastering.</h2>
+                <p class="text-xl font-light mb-10 opacity-90">
+                    Get started with a personalized demo or begin your free trial now. Total control is just a click away.
+                </p>
+                {% if not request.user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="px-10 py-5 text-xl font-bold text-primary bg-white rounded-2xl shadow-2xl hover:bg-gray-200 transition duration-300 transform hover:scale-105 inline-block animate-pulse-cta">
+                        Start Your Free Trial
+                    </a>
+                {% else %}
+                    <p class="text-xl font-semibold">You are logged in. Access your data via the Dashboard!</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <footer class="bg-gray-900 text-gray-400 py-8">
+            <div class="max-w-7xl mx-auto px-4 text-center text-sm">
+                &copy; 2024 InventoryPRO. All rights reserved. | <a href="#" class="hover:text-white transition duration-150">Privacy</a> | <a href="#" class="hover:text-white transition duration-150">Terms</a>
+            </div>
+        </footer>
+
+    </main>
+    
+    <!-- JavaScript for Subtle Parallax Effect and Scroll Animations -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const hero = document.querySelector('.hero-bg');
+            const parallaxText = document.getElementById('parallax-text');
+            const speed = 0.4; // Parallax speed multiplier (0.4 = 40% movement)
+            
+            // Elements to animate on scroll
+            const animatedElements = document.querySelectorAll('.slide-up');
+
+            // --- 1. Parallax Effect Handler ---
+            function handleParallax() {
+                const scrolled = window.scrollY || window.pageYOffset;
+                
+                // Hero Background (Classic fixed attachment parallax)
+                if (hero) {
+                    // Moves the background position slightly to create the illusion of depth
+                    hero.style.backgroundPositionY = `calc(50% + ${scrolled * speed}px)`;
+                }
+
+                // Foreground Text Parallax (Opposite direction for a 'layer' effect)
+                if (parallaxText) {
+                    // This makes the text move slightly UP as the user scrolls DOWN
+                    parallaxText.style.transform = `translateY(-${scrolled * 0.1}px)`;
+                }
+            }
+            
+            // --- 2. Scroll-Triggered Entrance Animations ---
+            function checkAnimations() {
+                const windowHeight = window.innerHeight;
+                animatedElements.forEach(el => {
+                    const rect = el.getBoundingClientRect();
+                    // Check if the element is visible (at least 20% of the element's height from the bottom)
+                    if (rect.top < windowHeight - (rect.height * 0.2)) {
+                        el.classList.add('animate');
+                        // Apply animation delay if data-delay attribute exists
+                        const delay = el.getAttribute('data-delay');
+                        if (delay) {
+                            el.style.animationDelay = `${delay}s`;
+                        }
+                    }
+                });
+            }
+
+            // --- Initialize Listeners ---
+            if (hero || parallaxText || animatedElements.length > 0) {
+                window.addEventListener('scroll', () => {
+                    handleParallax();
+                    checkAnimations();
+                });
+                
+                // Initial run to set the correct position and animate initial visible elements
+                handleParallax();
+                checkAnimations();
+            }
+        });
+    </script>
+</body>
+</html>
